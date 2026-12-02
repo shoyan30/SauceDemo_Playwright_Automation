@@ -1,5 +1,5 @@
-class InventoryPage{
-    constructor(page){
+class InventoryPage {
+    constructor(page) {
         this.page = page;
 
         this.pageTitle = page.locator('.title');
@@ -7,8 +7,12 @@ class InventoryPage{
         this.productName = page.locator('.inventory_item_name');
         this.productImage = page.locator('.inventory_item_img img');
         this.sortDropdown = page.locator('.product_sort_container');
-        
+        this.productPrices = page.locator('.inventory_item_price');
+    }   
+
+        async sortProducts(optionValue) {
+        await this.sortDropdown.selectOption(optionValue);
     }
 }
 
-export {InventoryPage};
+export { InventoryPage };
