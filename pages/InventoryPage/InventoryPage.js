@@ -6,6 +6,8 @@ class InventoryPage{
         this.productItems = page.locator('.inventory_item');
         this.productName = page.locator('.inventory_item_name');
         this.productImage = page.locator('.inventory_item_img img');
+        this.sortDropdown = page.locator('.product_sort_container');
+        
     }
 }
 
