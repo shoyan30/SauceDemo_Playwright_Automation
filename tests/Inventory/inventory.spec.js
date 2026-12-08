@@ -57,7 +57,7 @@ test('TC_019: Verify sorting by name (Z to A) works', async ({ page }) => {
   const inventoryPage = new InventoryPage(page);
 
   await loginPage.goto();
-  await loginPage.login('standard_user', 'secret_sauce');
+  await loginPage.login('problem_user', 'secret_sauce');
 
   await inventoryPage.sortProducts('za');
 
@@ -73,11 +73,9 @@ test('TC_020: Verify sorting by Price (Low to High) works', async ({ page }) => 
   const inventoryPage = new InventoryPage(page);
 
   await loginPage.goto();
-  await loginPage.login('standard_user', 'secret_sauce');
+  await loginPage.login('problem_user', 'secret_sauce');
 
   await inventoryPage.sortProducts('lohi');
-
-
 
   await expect(async () => {
     const priceTexts = await inventoryPage.productPrices.allTextContents();
@@ -87,5 +85,77 @@ test('TC_020: Verify sorting by Price (Low to High) works', async ({ page }) => 
 
     const sortedPrices = [...prices].sort((a, b) => a - b);
     expect(prices).toEqual(sortedPrices);
-  }).toPass({timeout: 10000});
-})
+  }).toPass({ timeout: 10000 });
+});
+
+test('TC_021: Verify navigation and product details matching', async ({ page }) => {
+
+  const loginPage = new LoginPage(page);
+
+  await loginPage.goto();
+  await loginPage.login('problem_user', 'secret_sauce');
+
+  const expectedImages = {
+    'Sauce Labs Backpack': 'backpack',
+    'Sauce Labs Bike Light': 'bike-light',
+    'Sauce Labs Bolt T-Shirt': 'bolt-shirt',
+    'Sauce Labs Fleece Jacket': 'fleece-jacket',
+    'Sauce Labs Onesie': 'onesie',
+    'Test.allTheThings() T-Shirt (Red)': 'red-t-shirt'
+  };
+
+  const productCards = page.locator('.inventory_item');
+  const totalProducts = await productCards.count();
+  const inventoryURL = page.url();
+
+  for (let i = 0; i < totalProducts; i++) {
+    const productCard = productCards.nth(i);
+
+    const productName = await productCard
+      .locator('.inventory_item_name')
+      .textContent();
+
+    const productPrice = await productCard
+      .locator('.inventory_item_price')
+      .textContent();
+
+    const inventoryImageSrc = await productCard
+      .locator('.inventory_item_img img')
+      .getAttribute('src');
+    console.log(inventoryImageSrc);
+
+
+    const titleHref = await productCard
+      .locator('.inventory_item_name')
+      .getAttribute('href');
+    
+    const imageHref = await productCard
+      .locator('.inventory_item_img a')
+      .getAttribute('href');
+
+    expect.soft(imageHref).toBe(titleHref);
+
+    await productCard.locator('.inventory_item_name').click();
+
+    await expect.soft(page).toHaveURL(
+      new URL(titleHref, inventoryURL).href
+    );
+
+    const detailTitle = page.locator('.inventory_details_name');
+    await expect.soft(detailTitle).toHaveText(productName.trim());
+
+    const detailPrice = page.locator('.inventory_details_price');
+    await expect.soft(detailPrice).toHaveText(productPrice.trim());
+
+    const detailImage = page.locator('.inventory_details_img');
+    await expect.soft(detailImage).toBeVisible();
+    const detailImageSrc = await detailImage.getAttribute('src');
+    expect.soft(detailImageSrc).toBe(inventoryImageSrc);
+
+    expect.soft(detailImageSrc).toMatch(
+      new RegExp(expectedImages[productName.trim()], 'i')
+    );
+    await page.goBack();
+    await expect(page).toHaveURL(inventoryURL);
+  }
+});

@@ -13,6 +13,10 @@ class InventoryPage {
         async sortProducts(optionValue) {
         await this.sortDropdown.selectOption(optionValue);
     }
+
+    async clickProductByName(productName){
+        await this.page.locator('.inventory_item_name', {hastext: productName}).click
+    }
 }
 
 export { InventoryPage };
